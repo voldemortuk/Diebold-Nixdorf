@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Diebold Nixdorf — AI Fluency for B2B Sales</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8fafc;--bg2:#f1f5f9;--card:#fff;--dark:#0c1a3a;
+  --text:#0f172a;--text2:#475569;--muted:#94a3b8;
+  --accent:#1e3a8a;--accent-l:#eff6ff;
+  --green:#15803d;--green-l:#f0fdf4;--green-b:#bbf7d0;
+  --border:#e2e8f0;
+  --fd:"DM Serif Display",Georgia,serif;
+  --fb:"DM Sans",-apple-system,sans-serif;
+  --dn:#003087;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);overflow:hidden;height:100vh;width:100vw}
+.deck{width:100vw;height:100vh;position:relative}
+.slide{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 60px;opacity:0;pointer-events:none;transition:opacity .4s;background:var(--bg);overflow:hidden}
+.slide.active{opacity:1;pointer-events:auto}
+.slide--dark{background:var(--dark)}
+.slide.has-nav{padding-top:56px;justify-content:flex-start;overflow-y:auto}
+.prog{position:fixed;top:0;left:0;height:3px;background:var(--dn);z-index:300;transition:width .4s;border-radius:0 2px 2px 0}
+.ctr{position:fixed;top:14px;right:24px;font-size:12px;font-weight:600;color:var(--muted);z-index:200}
+.cz{position:fixed;top:0;width:10%;height:100%;z-index:50;cursor:pointer}
+.cz-p{left:0}.cz-n{right:0}
+.brand{position:fixed;bottom:16px;right:20px;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);z-index:100;opacity:.4}
+/* NAV */
+.tnav{position:fixed;top:0;left:0;right:0;height:44px;background:var(--dark);border-bottom:1px solid rgba(255,255,255,.07);z-index:200;display:none;align-items:center;padding:0 14px;gap:2px;overflow-x:auto}
+.tnav.show{display:flex}
+.tnav::-webkit-scrollbar{display:none}
+.tnav-logo{font-family:var(--fd);font-size:12px;color:rgba(255,255,255,.3);padding-right:12px;border-right:1px solid rgba(255,255,255,.07);margin-right:8px;white-space:nowrap;flex-shrink:0}
+.ttab{padding:4px 13px;font-size:11px;font-weight:600;color:rgba(255,255,255,.35);cursor:pointer;border-radius:6px;border:1px solid transparent;white-space:nowrap;flex-shrink:0;transition:all .2s}
+.ttab:hover{color:rgba(255,255,255,.7)}
+.ttab.active{background:rgba(0,48,135,.3);border-color:rgba(96,165,250,.35);color:#93c5fd}
+/* COVER */
+.cv-badge{display:inline-flex;align-items:center;background:rgba(0,48,135,.2);border:1px solid rgba(96,165,250,.3);color:#93c5fd;padding:8px 22px;border-radius:100px;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:22px}
+.cv-title{font-family:var(--fd);font-size:clamp(38px,5vw,60px);color:#fff;line-height:1.08;max-width:820px;margin:0 auto 16px}
+.cv-sub{font-size:17px;color:rgba(255,255,255,.5);line-height:1.65;max-width:600px;margin:0 auto 28px}
+.cv-meta{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+.cv-mi{display:flex;align-items:center;gap:6px;font-size:14px;color:rgba(255,255,255,.5);font-weight:500}
+.cv-mi strong{color:#fff}
+/* SLIDE CONTENT */
+.slide-hdr{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:13px}
+.eyebrow{font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--dn);margin-bottom:6px}
+.slide-title{font-family:var(--fd);font-size:clamp(19px,2vw,25px);color:var(--text);line-height:1.2}
+.hdr-stats{display:flex;gap:14px;text-align:right;flex-shrink:0}
+.hs .n{font-family:var(--fd);font-size:21px;line-height:1}
+.hs .l{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+/* TABLE */
+.aud-table{width:100%;border-collapse:separate;border-spacing:0;font-size:11.5px}
+.aud-table th{background:var(--dark);color:rgba(255,255,255,.6);font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;padding:8px 11px;text-align:left}
+.aud-table th:first-child{border-radius:7px 0 0 0;width:140px}
+.aud-table th:last-child{border-radius:0 7px 0 0}
+.aud-table td{padding:10px 11px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.55}
+.aud-table tr:last-child td{border-bottom:none}
+.aud-table tr:nth-child(odd) td{background:var(--card)}
+.aud-table tr:nth-child(even) td{background:var(--bg2)}
+.ac{border-left:3px solid var(--c,var(--dn))}
+.ar{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:3px}
+.an{font-size:11.5px;font-weight:600;color:var(--text);line-height:1.3}
+.ut{font-size:11.5px;font-weight:600;color:var(--text);margin-bottom:4px;line-height:1.3}
+.ud{font-size:11px;color:var(--text2);line-height:1.55}
+.ap{display:inline-flex;align-items:center;gap:4px;background:var(--green-l);border:1px solid var(--green-b);color:var(--green);font-size:9.5px;font-weight:700;padding:2px 8px;border-radius:100px;margin-top:6px}
+.ap::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--green);flex-shrink:0}
+.sep{height:.5px;background:var(--border);margin:7px 0}
+.oi{font-size:11px;color:var(--text2);line-height:1.5;padding-left:10px;position:relative;margin-bottom:3px}
+.oi::before{content:"";position:absolute;left:0;top:5px;width:4px;height:4px;border-radius:50%;background:var(--green);opacity:.6}
+.oi:last-child{margin:0}
+.kb{margin-bottom:5px}.kb:last-child{margin:0}
+.kl{font-size:8.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:2px}
+.kv{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.kb-b{font-size:11px;color:var(--muted)}
+.kb-a{font-size:8.5px;color:var(--muted)}
+.kb-af{font-size:11px;font-weight:700;color:var(--green)}
+.kbadge{font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:100px;background:var(--green-l);color:var(--green);border:1px solid var(--green-b)}
+.li{font-size:11px;color:var(--text2);line-height:1.5;padding-left:10px;position:relative;margin-bottom:3px}
+.li::before{content:"→";position:absolute;left:0;font-size:8.5px;color:var(--muted);top:2px}
+.li:last-child{margin:0}
+/* GLOSSARY */
+.gw{margin-top:11px}
+.gl{font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+.gg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.gt{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:7px 9px}
+.gt-t{font-size:10.5px;font-weight:700;color:var(--text);margin-bottom:2px}
+.gt-d{font-size:10.5px;color:var(--text2);line-height:1.4}
+</style>
+</head>
+<body>
+<div id="prog" class="prog"></div>
+<div id="ctr" class="ctr"></div>
+<div class="cz cz-p" id="czp"></div>
+<div class="cz cz-n" id="czn"></div>
+<div class="brand">Acceler &times; Diebold Nixdorf</div>
+<div class="tnav" id="tnav">
+  <span class="tnav-logo">DN AI Fluency &mdash; B2B Sales</span>
+  <div class="ttab active" onclick="jumpTo('ae')">Account Executives</div>
+  <div class="ttab" onclick="jumpTo('bd')">Business Development</div>
+  <div class="ttab" onclick="jumpTo('ps')">PreSales Engineers</div>
+  <div class="ttab" onclick="jumpTo('so')">Sales Operations</div>
+</div>
+<div class="deck" id="deck">
+
+<div class="slide slide--dark active" data-id="cover">
+  <div style="max-width:960px;width:100%;text-align:center">
+    <div class="cv-badge">Acceler &times; Diebold Nixdorf &middot; AI Fluency for B2B Sales</div>
+    <div class="cv-title">The DN Sales Team &mdash;<br><em style="font-style:italic;color:#93c5fd">learning to sell smarter with AI</em></div>
+    <p class="cv-sub">Learning journeys built around the real daily work of DN&rsquo;s B2B sales teams &mdash; ATM fleet renewals, branch transformation proposals, SCO deals, managed service contracts, and RFP responses.</p>
+    <div class="cv-meta">
+      <div class="cv-mi"><strong>4</strong>&nbsp;Sales Roles</div>
+      <div class="cv-mi" style="color:rgba(255,255,255,.15)">|</div>
+      <div class="cv-mi"><strong>16+</strong>&nbsp;AI Agents Built</div>
+      <div class="cv-mi" style="color:rgba(255,255,255,.15)">|</div>
+      <div class="cv-mi"><strong>Banking &amp; Retail</strong>&nbsp;Verticals</div>
+      <div class="cv-mi" style="color:rgba(255,255,255,.15)">|</div>
+      <div class="cv-mi"><strong>Salesforce</strong>&nbsp;Integrated Workflows</div>
+    </div>
+  </div>
+</div>
+
+<div class="slide has-nav" data-id="ae">
+<div class="slide__inner">
+  <div class="slide-hdr">
+    <div><div class="eyebrow">Regional &amp; Strategic Account Executives</div><div class="slide-title">Learning journey &mdash; use cases, agents &amp; KPI movement</div></div>
+    <div class="hdr-stats">
+      <div class="hs"><div class="n" style="color:#003087">3</div><div class="l">Use Cases</div></div>
+      <div class="hs"><div class="n" style="color:#15803d">3</div><div class="l">Agents Built</div></div>
+    </div>
+  </div>
+  <table class="aud-table">
+    <thead><tr><th>Role</th><th>Use case + agent built</th><th>Outcomes</th><th>KPI movement</th><th>Key learning</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="ac" style="--c:#003087"><div class="ar" style="color:#003087">Banking AE</div><div class="an">Regional Account Executive &mdash; Banking</div></td>
+        <td>
+          <div class="ut">ATM fleet renewal prep pack</div>
+          <div class="ud">AI generates a bank-specific account brief in 20 min &mdash; their ATM model mix, OS end-of-life exposure, lease expiry timeline, branch transformation priorities, SLA performance gaps, and a tailored talking track for the CIO/CTO conversation.</div>
+          <span class="ap">Banking Account Intelligence Agent</span>
+        </td>
+        <td>
+          <div class="oi">Account brief ready in 20 min instead of 2&ndash;3 hrs of manual research</div>
+          <div class="oi">Fleet modernisation timeline raised before the bank brings it up</div>
+          <div class="oi">CIO/CTO conversation led with branch transformation outcomes, not hardware specs</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Account brief prep time</div><div class="kv"><span class="kb-b">2&ndash;3 hrs</span><span class="kb-a">&rarr;</span><span class="kb-af">20 min</span><span class="kbadge">85% faster</span></div></div>
+          <div class="kb"><div class="kl">Renewal pipeline lead time</div><div class="kv"><span class="kb-b">Reactive &mdash; client-led</span><span class="kb-a">&rarr;</span><span class="kb-af">Proactive, 90-day ahead</span></div></div>
+          <div class="kb"><div class="kl">Fleet deal win rate</div><div class="kv"><span class="kb-b">Competitive loss on narrative</span><span class="kb-a">&rarr;</span><span class="kb-af">Structured outcome story</span></div></div>
+        </td>
+        <td>
+          <div class="li">R-C-F-T prompting for banking client prep and executive outreach</div>
+          <div class="li">Reading ATM fleet maturity signals &mdash; model age, OS EOL, SLA gaps</div>
+          <div class="li">Translating DN hardware specs into branch transformation language for CFO/CIO</div>
+          <div class="li">Positioning DN Vynamic software vs competitor platforms (NCR Atleos, Nautilus)</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#0369a1"><div class="ar" style="color:#0369a1">Retail AE</div><div class="an">Regional Account Executive &mdash; Retail</div></td>
+        <td>
+          <div class="ut">SCO modernisation proposal builder</div>
+          <div class="ud">AI takes a retailer&rsquo;s current SCO footprint, shrink concern, and labour cost data &mdash; and generates a full self-checkout modernisation proposal in 30 min: business case, TCO model, DN solution fit, competitive differentiation vs NCR, and a 1-page COO executive summary.</div>
+          <span class="ap">Retail Modernisation Proposal Agent</span>
+        </td>
+        <td>
+          <div class="oi">Full SCO proposal in 30 min instead of 2 days of manual work</div>
+          <div class="oi">ROI model built around the retailer&rsquo;s specific labour cost and shrink data</div>
+          <div class="oi">COO 1-pager generated simultaneously &mdash; no separate version needed</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Proposal first draft time</div><div class="kv"><span class="kb-b">2 days</span><span class="kb-a">&rarr;</span><span class="kb-af">30 min</span><span class="kbadge">75% faster</span></div></div>
+          <div class="kb"><div class="kl">Tier 1 retailer win rate</div><div class="kv"><span class="kb-b">Below quota</span><span class="kb-a">&rarr;</span><span class="kb-af">Outcome-narrative advantage</span></div></div>
+        </td>
+        <td>
+          <div class="li">Retail modernisation language &mdash; shrink, throughput, labour, ecosystem openness</div>
+          <div class="li">DN vs NCR Atleos competitive positioning in SCO &mdash; where DN wins and how to frame it</div>
+          <div class="li">Building a TCO model for self-checkout fleet replacement</div>
+          <div class="li">Calibrating pitch: COO vs CIO vs CFO version from the same set of inputs</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#5b21b6"><div class="ar" style="color:#5b21b6">Strategic AE</div><div class="an">Strategic Account Executive &mdash; Enterprise</div></td>
+        <td>
+          <div class="ut">Managed services renewal &amp; upsell intelligence</div>
+          <div class="ud">AI generates a managed services account health brief for every contract approaching renewal &mdash; SLA performance vs commitment, incidents last 90 days, at-risk signals, upsell opportunities (cash recycling upgrade, Vynamic module, remote monitoring), and scripted renewal talking points.</div>
+          <span class="ap">Managed Services Account Health Agent</span>
+        </td>
+        <td>
+          <div class="oi">At-risk managed services accounts flagged 90 days before expiry &mdash; not at the last minute</div>
+          <div class="oi">Upsell opportunities identified and mapped alongside every renewal conversation</div>
+          <div class="oi">AE walks in with a structured performance narrative, not ad hoc data pulls</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Renewal prep time</div><div class="kv"><span class="kb-b">3&ndash;4 hrs / contract</span><span class="kb-a">&rarr;</span><span class="kb-af">20 min AI brief</span><span class="kbadge">85% faster</span></div></div>
+          <div class="kb"><div class="kl">Managed services renewal rate</div><div class="kv"><span class="kb-b">Reactive loss</span><span class="kb-a">&rarr;</span><span class="kb-af">Proactive retention</span></div></div>
+          <div class="kb"><div class="kl">Upsell attach rate per renewal</div><div class="kv"><span class="kb-b">Ad hoc</span><span class="kb-a">&rarr;</span><span class="kb-af">Systematic</span></div></div>
+        </td>
+        <td>
+          <div class="li">Reading SLA performance data to build a proactive, positive renewal narrative</div>
+          <div class="li">Upsell mapping: cash recycling, Vynamic modules, remote monitoring &mdash; framing each</div>
+          <div class="li">Managed services renewal objection handling &mdash; &ldquo;exploring competitors&rdquo; scenarios</div>
+          <div class="li">Salesforce pipeline hygiene using AI to summarise and update opportunities post-call</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="gw"><div class="gl">Key terms &mdash; DN Account Executive context</div><div class="gg">
+    <div class="gt"><div class="gt-t">ATM Fleet Modernisation</div><div class="gt-d">Replacing a bank&rsquo;s aging ATMs with newer DN models. Triggered by OS end-of-life (e.g. Windows 10 EOL), compliance mandates, or branch transformation strategy.</div></div>
+    <div class="gt"><div class="gt-t">DN Vynamic</div><div class="gt-d">DN&rsquo;s software platform for banking and retail &mdash; covers ATM software, branch management, cash analytics, and self-checkout orchestration. Key upsell alongside hardware.</div></div>
+    <div class="gt"><div class="gt-t">SCO (Self-Checkout)</div><div class="gt-d">Self-checkout terminals that let retail customers scan and pay without a cashier. DN competes with NCR Atleos and Toshiba. Retailers buy to reduce labour cost and improve throughput.</div></div>
+    <div class="gt"><div class="gt-t">Managed Services</div><div class="gt-d">DN operates and maintains the customer&rsquo;s ATM or SCO fleet under a long-term SLA contract &mdash; covering hardware, software, cash management, and guaranteed uptime.</div></div>
+    <div class="gt"><div class="gt-t">TCO (Total Cost of Ownership)</div><div class="gt-d">Full cost over a technology&rsquo;s lifecycle: hardware + installation + maintenance + software + downtime cost. Used to justify fleet replacement vs continued maintenance of aging assets.</div></div>
+    <div class="gt"><div class="gt-t">SLA (Service Level Agreement)</div><div class="gt-d">Contractual uptime and response-time commitment. Good SLA data supports renewal; poor SLA data creates churn risk and must be proactively addressed before the renewal conversation.</div></div>
+    <div class="gt"><div class="gt-t">Cash Recycling</div><div class="gt-d">An ATM feature that accepts cash deposits and recirculates them for withdrawals &mdash; reducing armoured car visits and cash replenishment frequency. A strong upsell for banking accounts.</div></div>
+    <div class="gt"><div class="gt-t">OS End-of-Life (EOL)</div><div class="gt-d">When Microsoft stops supporting the Windows version running an ATM. EOL creates a security and compliance risk that forces banks to modernise their fleet &mdash; DN&rsquo;s primary renewal trigger.</div></div>
+  </div></div>
+</div>
+</div>
+
+<div class="slide has-nav" data-id="bd">
+<div class="slide__inner">
+  <div class="slide-hdr">
+    <div><div class="eyebrow">Senior Business Development Managers</div><div class="slide-title">Learning journey &mdash; hunting new logos in banking and retail</div></div>
+    <div class="hdr-stats">
+      <div class="hs"><div class="n" style="color:#003087">3</div><div class="l">Use Cases</div></div>
+      <div class="hs"><div class="n" style="color:#15803d">3</div><div class="l">Agents Built</div></div>
+    </div>
+  </div>
+  <table class="aud-table">
+    <thead><tr><th>Role</th><th>Use case + agent built</th><th>Outcomes</th><th>KPI movement</th><th>Key learning</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="ac" style="--c:#003087"><div class="ar" style="color:#003087">Retail BD</div><div class="an">Senior BD Manager &mdash; Retail (Tier 1 / Fortune 500)</div></td>
+        <td>
+          <div class="ut">Prospect intelligence &amp; first-meeting prep</div>
+          <div class="ud">AI generates a Tier 1 retailer prospect brief in 20 min &mdash; their current checkout tech stack, transformation priorities from earnings calls, labour cost and shrink pressures, DN&rsquo;s differentiated entry point, and 5 opening questions calibrated to their CIO/COO/Store Operations agenda.</div>
+          <span class="ap">Retail Prospect Intelligence Agent</span>
+        </td>
+        <td>
+          <div class="oi">First-meeting prep in 20 min instead of half a day of research</div>
+          <div class="oi">Entry conversation built around retailer&rsquo;s own priorities, not DN&rsquo;s product catalogue</div>
+          <div class="oi">Competitive context clear before the meeting &mdash; who else is in the building</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">First-meeting prep time</div><div class="kv"><span class="kb-b">Half a day</span><span class="kb-a">&rarr;</span><span class="kb-af">20 min</span><span class="kbadge">85% faster</span></div></div>
+          <div class="kb"><div class="kl">New logo pipeline created / quarter</div><div class="kv"><span class="kb-b">Below target</span><span class="kb-a">&rarr;</span><span class="kb-af">More qualified opps</span></div></div>
+          <div class="kb"><div class="kl">First-to-second meeting conversion</div><div class="kv"><span class="kb-b">Generic first meeting</span><span class="kb-a">&rarr;</span><span class="kb-af">Prospect-specific framing</span></div></div>
+        </td>
+        <td>
+          <div class="li">Reading earnings call signals &mdash; finding labour cost and shrink mentions to use as entry</div>
+          <div class="li">Mapping DN&rsquo;s open ecosystem narrative to Tier 1 retailer&rsquo;s technology partner stack</div>
+          <div class="li">Differentiation vs NCR Atleos: where DN&rsquo;s open platform wins vs proprietary lock-in</div>
+          <div class="li">Building a go-to-market approach that combines DN software, hardware, and services</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#0369a1"><div class="ar" style="color:#0369a1">Banking BD</div><div class="an">Senior BD Manager &mdash; Financial Institutions</div></td>
+        <td>
+          <div class="ut">Branch transformation value proposition builder</div>
+          <div class="ud">AI generates a bank-specific branch transformation narrative in 25 min &mdash; the bank&rsquo;s current branch footprint strategy, digital vs physical channel mix signals, regulatory pressures, and a customised DN Connected Commerce pitch that maps to each of their stated priorities. Three versions: CEO, CIO, and COO.</div>
+          <span class="ap">Branch Transformation Narrative Agent</span>
+        </td>
+        <td>
+          <div class="oi">Bank-specific branch transformation pitch in 25 min &mdash; not a generic deck</div>
+          <div class="oi">Three executive-level versions from one input &mdash; CEO, CIO, and COO calibrated automatically</div>
+          <div class="oi">BD leads with the bank&rsquo;s own strategic language, not DN product terminology</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Pitch customisation time</div><div class="kv"><span class="kb-b">Days of prep</span><span class="kb-a">&rarr;</span><span class="kb-af">25 min AI-generated</span><span class="kbadge">80% faster</span></div></div>
+          <div class="kb"><div class="kl">Qualified pipeline created</div><div class="kv"><span class="kb-b">Generic outreach</span><span class="kb-a">&rarr;</span><span class="kb-af">Bank-specific relevance</span></div></div>
+        </td>
+        <td>
+          <div class="li">Branch transformation language &mdash; omnichannel banking, cash-light strategy, assisted service</div>
+          <div class="li">Reading a bank&rsquo;s annual report and investor day materials for strategic signals</div>
+          <div class="li">Connected Commerce pitch: how DN links ATM, branch, and digital into one narrative</div>
+          <div class="li">Executive calibration: what a CIO, COO, and CEO care about differently in a branch technology conversation</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#5b21b6"><div class="ar" style="color:#5b21b6">Live Competitive Intel</div><div class="an">BD Manager (any vertical) &mdash; Competitive Positioning</div></td>
+        <td>
+          <div class="ut">Competitor monitoring &amp; battle card generator</div>
+          <div class="ud">AI tracks public signals from NCR Atleos, Nautilus Hyosung, Euronet, and Toshiba &mdash; product launches, contract wins, pricing changes, LinkedIn activity, and press releases &mdash; and generates an on-demand battle card for any competitor in 10 minutes with DN&rsquo;s differentiated counter-position.</div>
+          <span class="ap">Competitive Intelligence Monitor Agent</span>
+        </td>
+        <td>
+          <div class="oi">Battle card for any competitor on demand in 10 min &mdash; no more stale quarterly decks</div>
+          <div class="oi">Competitive moves detected before the prospect mentions them in a meeting</div>
+          <div class="oi">BD team uses consistent, approved DN counter-messaging across all regions</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Battle card refresh cycle</div><div class="kv"><span class="kb-b">Quarterly manual update</span><span class="kb-a">&rarr;</span><span class="kb-af">On-demand in 10 min</span></div></div>
+          <div class="kb"><div class="kl">Competitive loss rate</div><div class="kv"><span class="kb-b">Caught off-guard</span><span class="kb-a">&rarr;</span><span class="kb-af">Pre-empted with counter</span></div></div>
+        </td>
+        <td>
+          <div class="li">Monitoring competitor signals: product announcements, contract wins, pricing leaks</div>
+          <div class="li">DN&rsquo;s core competitive differentiators &mdash; open ecosystem, services depth, global footprint</div>
+          <div class="li">Handling &ldquo;NCR is cheaper&rdquo; and &ldquo;Nautilus has a lower TCO&rdquo; objections with data</div>
+          <div class="li">Calibrating competitive response by vertical &mdash; retail vs banking vs credit union</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="gw"><div class="gl">Key terms &mdash; DN Business Development context</div><div class="gg">
+    <div class="gt"><div class="gt-t">New Logo</div><div class="gt-d">A net-new customer with no existing DN relationship. The BD Manager&rsquo;s primary target &mdash; measured by number of new logos added to pipeline per quarter and converted per year.</div></div>
+    <div class="gt"><div class="gt-t">Connected Commerce</div><div class="gt-d">DN&rsquo;s strategic narrative: connecting physical (ATM, branch, checkout) and digital channels into a seamless consumer experience. The umbrella pitch for both banking and retail.</div></div>
+    <div class="gt"><div class="gt-t">Open Ecosystem</div><div class="gt-d">DN&rsquo;s positioning that their platform integrates with best-in-class third-party technology &mdash; vs NCR&rsquo;s more proprietary approach. Key differentiator for Tier 1 retailers with complex tech stacks.</div></div>
+    <div class="gt"><div class="gt-t">NCR Atleos</div><div class="gt-d">DN&rsquo;s primary competitor in ATM and banking technology. Spun off from NCR in 2023. Competes directly with DN on ATM hardware, software, and managed services in financial institutions globally.</div></div>
+    <div class="gt"><div class="gt-t">Branch Transformation</div><div class="gt-d">Banks&rsquo; shift from transaction-heavy branches to advisory-focused, tech-enabled experiences. DN positions its ATM, kiosk, and software solutions as enablers of this transformation.</div></div>
+    <div class="gt"><div class="gt-t">Omnichannel Banking</div><div class="gt-d">Seamless customer experience across mobile, ATM, and branch. A key strategic priority for banks that DN addresses with its Vynamic software and connected hardware ecosystem.</div></div>
+    <div class="gt"><div class="gt-t">Shrink</div><div class="gt-d">Retail inventory loss from theft, fraud, or error. Self-checkout shrink is a major concern for Tier 1 retailers &mdash; DN&rsquo;s SCO solutions include loss-prevention features that address this directly.</div></div>
+    <div class="gt"><div class="gt-t">Hunter Role</div><div class="gt-d">A BD Manager whose primary metric is net-new pipeline created &mdash; as opposed to a &ldquo;farmer&rdquo; (Account Executive) who manages and grows existing accounts. DN&rsquo;s BD team is structured as hunters.</div></div>
+  </div></div>
+</div>
+</div>
+
+<div class="slide has-nav" data-id="ps">
+<div class="slide__inner">
+  <div class="slide-hdr">
+    <div><div class="eyebrow">PreSales Engineers &amp; Global Sales Support Experts</div><div class="slide-title">Learning journey &mdash; technical credibility, RFP responses &amp; solution design</div></div>
+    <div class="hdr-stats">
+      <div class="hs"><div class="n" style="color:#003087">4</div><div class="l">Use Cases</div></div>
+      <div class="hs"><div class="n" style="color:#15803d">4</div><div class="l">Agents Built</div></div>
+    </div>
+  </div>
+  <table class="aud-table">
+    <thead><tr><th>Role</th><th>Use case + agent built</th><th>Outcomes</th><th>KPI movement</th><th>Key learning</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="ac" style="--c:#003087"><div class="ar" style="color:#003087">PreSales Engineer</div><div class="an">PreSales Engineer (NAMER / EMEA)</div></td>
+        <td>
+          <div class="ut">RFP response accelerator</div>
+          <div class="ud">AI takes an RFP for ATM fleet replacement, branch kiosk deployment, or SCO modernisation and generates a structured first-draft response in 30 min &mdash; mapping DN&rsquo;s capabilities to each requirement, flagging compliance gaps, and drafting the technical narrative and executive summary.</div>
+          <span class="ap">DN RFP Response Generator Agent</span>
+        </td>
+        <td>
+          <div class="oi">RFP first draft in 30 min instead of 2&ndash;3 days of manual response work</div>
+          <div class="oi">Every DN capability mapped to every RFP requirement &mdash; nothing missed</div>
+          <div class="oi">Technical and executive summary versions generated simultaneously</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">RFP first draft time</div><div class="kv"><span class="kb-b">2&ndash;3 days</span><span class="kb-a">&rarr;</span><span class="kb-af">30 min</span><span class="kbadge">70% faster</span></div></div>
+          <div class="kb"><div class="kl">RFPs submitted per quarter</div><div class="kv"><span class="kb-b">Capacity-constrained</span><span class="kb-a">&rarr;</span><span class="kb-af">Higher throughput</span></div></div>
+          <div class="kb"><div class="kl">RFP win rate</div><div class="kv"><span class="kb-b">Variable quality</span><span class="kb-a">&rarr;</span><span class="kb-af">Consistent, complete responses</span></div></div>
+        </td>
+        <td>
+          <div class="li">Structuring a DN RFP response: technical architecture, compliance, SLA commitments, commercial model</div>
+          <div class="li">Translating DN product specs (hardware, software, services) into procurement-committee language</div>
+          <div class="li">Compliance and regulatory requirements: PCI-DSS, ADA, EMV, ISO 9001 in banking RFPs</div>
+          <div class="li">CEN/XFS and XFS4IoT standards &mdash; how to reference them without losing non-technical evaluators</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#0369a1"><div class="ar" style="color:#0369a1">Solution Design</div><div class="an">PreSales Engineer &mdash; Solution Architecture</div></td>
+        <td>
+          <div class="ut">Solution architecture brief &amp; discovery-to-design converter</div>
+          <div class="ud">AI takes discovery session notes &mdash; customer&rsquo;s current environment, transaction volumes, branch count, IT constraints &mdash; and generates a structured solution architecture brief with DN product recommendations, integration requirements, implementation phasing, and a risk/dependency summary for the proposal team.</div>
+          <span class="ap">DN Solution Architecture Agent</span>
+        </td>
+        <td>
+          <div class="oi">Discovery notes converted to structured solution brief in 25 min</div>
+          <div class="oi">Integration requirements and IT constraints documented before proposal writing begins</div>
+          <div class="oi">PreSales and AE aligned on solution scope before the client sees the proposal</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Discovery-to-design time</div><div class="kv"><span class="kb-b">Days of internal alignment</span><span class="kb-a">&rarr;</span><span class="kb-af">Same-session output</span></div></div>
+          <div class="kb"><div class="kl">Proposal rework rate</div><div class="kv"><span class="kb-b">High &mdash; scope changes</span><span class="kb-a">&rarr;</span><span class="kb-af">Structured brief reduces gaps</span></div></div>
+        </td>
+        <td>
+          <div class="li">DN&rsquo;s product architecture &mdash; how hardware, software (Vynamic), and services fit together</div>
+          <div class="li">Discovery questioning: what to ask to scope a banking or retail deployment correctly</div>
+          <div class="li">Integration complexity: CEN/XFS, XFS4IoT, core banking system APIs, POS middleware</div>
+          <div class="li">Phasing a large deployment: which DN capabilities to implement first and why</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#5b21b6"><div class="ar" style="color:#5b21b6">Demo Prep</div><div class="an">Global Sales Support &amp; Product Expert</div></td>
+        <td>
+          <div class="ut">Demo prep &amp; objection response builder</div>
+          <div class="ud">AI generates a tailored demo script and objection-handling brief for any customer segment &mdash; mapping the DN demo flow to the specific bank&rsquo;s or retailer&rsquo;s stated priorities, anticipated technical objections, and competitive comparison questions. Ready before every demo or product presentation.</div>
+          <span class="ap">Demo Script &amp; Objection Handler Agent</span>
+        </td>
+        <td>
+          <div class="oi">Demo script tailored to the specific customer in 15 min, not built from a generic template</div>
+          <div class="oi">Top 10 technical objections and competitive comparisons pre-answered before the room asks</div>
+          <div class="oi">Sales and PreSales aligned on demo flow and messaging before every presentation</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Demo prep time</div><div class="kv"><span class="kb-b">Hours manual customisation</span><span class="kb-a">&rarr;</span><span class="kb-af">15 min AI-tailored</span><span class="kbadge">80% faster</span></div></div>
+          <div class="kb"><div class="kl">Demo-to-proposal conversion</div><div class="kv"><span class="kb-b">Below target</span><span class="kb-a">&rarr;</span><span class="kb-af">Better prepared demos</span></div></div>
+        </td>
+        <td>
+          <div class="li">Mapping DN demo assets to the specific buyer&rsquo;s operational priorities and pain points</div>
+          <div class="li">Handling &ldquo;can it integrate with our core system?&rdquo; and &ldquo;what&rsquo;s the uptime guarantee?&rdquo; in real-time</div>
+          <div class="li">Proof of Concept (PoC) design: scope, success criteria, handover to implementation</div>
+          <div class="li">ROI articulation: how to quantify DN value in terms the CFO and COO accept</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#047857"><div class="ar" style="color:#047857">Technical Proposal</div><div class="an">Advanced Sales Expert &mdash; Self-Service Solutions</div></td>
+        <td>
+          <div class="ut">Technical-to-executive proposal translator</div>
+          <div class="ud">AI takes a completed DN technical proposal &mdash; full of hardware specs, integration requirements, and SLA tables &mdash; and generates three parallel executive versions: CFO (cost, ROI, payback), CIO (integration, security, scalability), and COO (operational continuity, deployment risk, SLA). Three audiences, one input, 20 minutes.</div>
+          <span class="ap">Executive Proposal Translator Agent</span>
+        </td>
+        <td>
+          <div class="oi">Three executive-level proposal versions from one technical document in 20 min</div>
+          <div class="oi">CFO, CIO, and COO each receive a version calibrated to their specific concerns</div>
+          <div class="oi">Technical content no longer loses deals because it wasn&rsquo;t translated into decision-maker language</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Executive summary production</div><div class="kv"><span class="kb-b">Days of additional work</span><span class="kb-a">&rarr;</span><span class="kb-af">20 min, 3 versions</span><span class="kbadge">85% faster</span></div></div>
+          <div class="kb"><div class="kl">Proposal-to-close cycle</div><div class="kv"><span class="kb-b">Stalled at exec level</span><span class="kb-a">&rarr;</span><span class="kb-af">Right version for right buyer</span></div></div>
+        </td>
+        <td>
+          <div class="li">What CFOs, CIOs, and COOs look for in a technology proposal &mdash; and what kills deals at each level</div>
+          <div class="li">Payback period and ROI framing for ATM fleet and SCO investments</div>
+          <div class="li">Security and compliance language for CIO proposals: PCI-DSS, ISO 27001, data residency</div>
+          <div class="li">Operational continuity framing: uptime SLA, deployment phasing, training, and support</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="gw"><div class="gl">Key terms &mdash; DN PreSales &amp; Technical context</div><div class="gg">
+    <div class="gt"><div class="gt-t">CEN/XFS</div><div class="gt-d">The industry-standard software interface for ATM hardware components (cash dispensers, card readers, receipt printers). Allows software to communicate with hardware from any manufacturer. Critical for integration discussions with banks.</div></div>
+    <div class="gt"><div class="gt-t">XFS4IoT</div><div class="gt-d">The next-generation successor to CEN/XFS, using a modern REST API approach. DN&rsquo;s Vynamic software supports XFS4IoT &mdash; a key differentiator in technical RFP responses for modern branch deployments.</div></div>
+    <div class="gt"><div class="gt-t">PCI-DSS</div><div class="gt-d">Payment Card Industry Data Security Standard. Required for any system that handles card payment data. Comes up in every banking and retail RFP &mdash; PreSales must confirm DN&rsquo;s compliance posture for each product.</div></div>
+    <div class="gt"><div class="gt-t">EMV</div><div class="gt-d">The global chip card standard (Europay, Mastercard, Visa). All DN ATMs and POS systems must support EMV. Relevant in markets still migrating from magnetic stripe &mdash; a compliance requirement in RFP responses.</div></div>
+    <div class="gt"><div class="gt-t">Proof of Concept (PoC)</div><div class="gt-d">A limited-scope technical test of a DN solution in the customer&rsquo;s environment before full contract commitment. PreSales designs the PoC scope and success criteria; PoC-to-contract conversion is a key metric.</div></div>
+    <div class="gt"><div class="gt-t">PoC-to-Contract Conversion</div><div class="gt-d">The rate at which PoCs convert to signed contracts. A core PreSales KPI at DN &mdash; a high PoC count with low conversion signals scope or expectation misalignment that should be fixed upstream in discovery.</div></div>
+    <div class="gt"><div class="gt-t">ADA Compliance</div><div class="gt-d">Americans with Disabilities Act requirements for ATM accessibility &mdash; voice guidance, Braille keypads, reachable controls. Required in all US banking RFPs. DN must demonstrate ADA compliance per model.</div></div>
+    <div class="gt"><div class="gt-t">Integration Middleware</div><div class="gt-d">Software that connects DN hardware/software to a bank&rsquo;s core banking system or a retailer&rsquo;s POS system. A frequent technical discussion in solution design &mdash; complexity here often determines deployment timeline.</div></div>
+  </div></div>
+</div>
+</div>
+
+<div class="slide has-nav" data-id="so">
+<div class="slide__inner">
+  <div class="slide-hdr">
+    <div><div class="eyebrow">Sales Operations &amp; Revenue Optimisation</div><div class="slide-title">Learning journey &mdash; pipeline intelligence, forecasting &amp; GTM execution</div></div>
+    <div class="hdr-stats">
+      <div class="hs"><div class="n" style="color:#003087">4</div><div class="l">Use Cases</div></div>
+      <div class="hs"><div class="n" style="color:#15803d">4</div><div class="l">Agents Built</div></div>
+    </div>
+  </div>
+  <table class="aud-table">
+    <thead><tr><th>Role</th><th>Use case + agent built</th><th>Outcomes</th><th>KPI movement</th><th>Key learning</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="ac" style="--c:#003087"><div class="ar" style="color:#003087">Pipeline Intelligence</div><div class="an">Sales Operations Analyst &mdash; Pipeline &amp; Forecasting</div></td>
+        <td>
+          <div class="ut">Pipeline health brief &amp; forecast narrative generator</div>
+          <div class="ud">AI analyses Salesforce pipeline data and generates a weekly pipeline health brief &mdash; coverage ratio vs quota, stage distribution, at-risk deals flagged by inactivity or slipping close dates, and a written forecast narrative ready for the VP Sales review call. Replaces hours of manual Salesforce report-building.</div>
+          <span class="ap">Pipeline Intelligence Agent</span>
+        </td>
+        <td>
+          <div class="oi">Weekly pipeline brief generated in 15 min instead of 3+ hrs of Salesforce report-pulling</div>
+          <div class="oi">At-risk deals flagged by inactivity before the VP asks about them in the review</div>
+          <div class="oi">Written forecast narrative with variance explanation &mdash; not just a number</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Pipeline brief prep time</div><div class="kv"><span class="kb-b">3+ hrs manual</span><span class="kb-a">&rarr;</span><span class="kb-af">15 min AI-generated</span><span class="kbadge">80% faster</span></div></div>
+          <div class="kb"><div class="kl">Forecast accuracy</div><div class="kv"><span class="kb-b">&plusmn;25% variance</span><span class="kb-a">&rarr;</span><span class="kb-af">Systematic early warning</span></div></div>
+          <div class="kb"><div class="kl">Deal slippage detection</div><div class="kv"><span class="kb-b">Discovered in QBR</span><span class="kb-a">&rarr;</span><span class="kb-af">Flagged 4+ weeks earlier</span></div></div>
+        </td>
+        <td>
+          <div class="li">Salesforce pipeline hygiene &mdash; using AI to identify and fix stale, miscategorised, or bloated opps</div>
+          <div class="li">Coverage ratio analysis: how much pipeline is needed per AE to hit quota reliably</div>
+          <div class="li">Deal velocity signals: what stage-to-stage timing tells you about a deal&rsquo;s real health</div>
+          <div class="li">Writing a forecast narrative that explains the number &mdash; not just reporting it</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#0369a1"><div class="ar" style="color:#0369a1">GTM Strategy</div><div class="an">VP Revenue Optimisation &amp; Sales Operations</div></td>
+        <td>
+          <div class="ut">GTM playbook intelligence &amp; territory analysis</div>
+          <div class="ud">AI synthesises market signals, win/loss data, competitor movements, and regional performance to generate a structured GTM brief &mdash; where DN is winning, where it&rsquo;s losing and why, which verticals and deal sizes are most efficient, and territory allocation recommendations for the next planning cycle.</div>
+          <span class="ap">GTM Strategy Intelligence Agent</span>
+        </td>
+        <td>
+          <div class="oi">GTM brief produced in 30 min instead of a 2-day strategy build</div>
+          <div class="oi">Win/loss patterns surfaced systematically &mdash; not from gut feel or anecdote</div>
+          <div class="oi">Territory recommendations backed by data before the annual planning conversation</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">GTM brief turnaround</div><div class="kv"><span class="kb-b">2 days manual build</span><span class="kb-a">&rarr;</span><span class="kb-af">30 min AI-generated</span></div></div>
+          <div class="kb"><div class="kl">Revenue per AE</div><div class="kv"><span class="kb-b">Variable by territory</span><span class="kb-a">&rarr;</span><span class="kb-af">Data-driven territory design</span></div></div>
+        </td>
+        <td>
+          <div class="li">Win/loss analysis framework &mdash; what data points predict a DN win vs a loss in banking and retail</div>
+          <div class="li">Territory optimisation: balancing account potential, travel efficiency, and competitive exposure</div>
+          <div class="li">Vertical prioritisation: where DN&rsquo;s managed services, hardware, and software win most reliably</div>
+          <div class="li">Building the annual GTM plan: pipeline target, coverage ratio, hire plan, and territory model</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#5b21b6"><div class="ar" style="color:#5b21b6">Sales Enablement</div><div class="an">Sales Enablement Manager</div></td>
+        <td>
+          <div class="ut">Salesforce hygiene agent &amp; call coaching</div>
+          <div class="ud">AI reviews AE Salesforce inputs weekly &mdash; flagging missing fields, inconsistent stage progression, and deal notes that don&rsquo;t match the stated close date &mdash; and generates personalised coaching notes per AE. Also drafts post-call meeting summaries and next-step actions from call notes in under 5 minutes.</div>
+          <span class="ap">Salesforce Hygiene &amp; Coaching Agent</span>
+        </td>
+        <td>
+          <div class="oi">Salesforce data quality improves without manager enforcement &mdash; AI flags gaps proactively</div>
+          <div class="oi">Post-call summaries and next-step actions drafted in 5 min instead of 20</div>
+          <div class="oi">Coaching recommendations per AE surfaced from pipeline data, not just manager observation</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">Salesforce data completeness</div><div class="kv"><span class="kb-b">Ad hoc, incomplete</span><span class="kb-a">&rarr;</span><span class="kb-af">Systematic AI-checked</span></div></div>
+          <div class="kb"><div class="kl">Post-call note time</div><div class="kv"><span class="kb-b">20 min manual</span><span class="kb-a">&rarr;</span><span class="kb-af">5 min AI-drafted</span><span class="kbadge">75% faster</span></div></div>
+        </td>
+        <td>
+          <div class="li">Salesforce as a sales intelligence tool &mdash; not just a CRM data entry system</div>
+          <div class="li">Prompt engineering for post-call summaries: capturing decision-maker names, next steps, and risk flags</div>
+          <div class="li">Coaching from pipeline data: what deal patterns predict a high-performing vs at-risk AE</div>
+          <div class="li">Responsible AI in sales data: what customer information must stay out of public AI tools</div>
+        </td>
+      </tr>
+      <tr>
+        <td class="ac" style="--c:#047857"><div class="ar" style="color:#047857">QBR Intelligence</div><div class="an">Sales Ops Analyst &mdash; QBR &amp; Reporting</div></td>
+        <td>
+          <div class="ut">QBR deck content builder</div>
+          <div class="ud">AI takes raw Salesforce pipeline data, quota attainment figures, and deal win/loss data &mdash; and generates structured QBR content in 30 min: performance vs target with variance narrative, top-deal deep-dives, at-risk accounts, competitive loss analysis, and next-quarter priority recommendations. Ready to paste into the QBR deck.</div>
+          <span class="ap">QBR Content Generator Agent</span>
+        </td>
+        <td>
+          <div class="oi">QBR content pack ready in 30 min instead of a full day of data-pulling and slide-building</div>
+          <div class="oi">Variance narrative written &mdash; not just a number &mdash; so leadership understands the &ldquo;why&rdquo;</div>
+          <div class="oi">Competitive loss analysis included every QBR, not just when someone remembers to ask</div>
+        </td>
+        <td>
+          <div class="kb"><div class="kl">QBR prep time</div><div class="kv"><span class="kb-b">Full day of manual build</span><span class="kb-a">&rarr;</span><span class="kb-af">30 min AI-generated</span><span class="kbadge">80% faster</span></div></div>
+          <div class="kb"><div class="kl">QBR insight quality</div><div class="kv"><span class="kb-b">Data dump</span><span class="kb-a">&rarr;</span><span class="kb-af">Narrative with decisions required</span></div></div>
+        </td>
+        <td>
+          <div class="li">Turning raw pipeline data into a QBR narrative that drives decisions &mdash; not just reports facts</div>
+          <div class="li">Win/loss analysis at the QBR level: what patterns emerge across the quarter and what to do about them</div>
+          <div class="li">Competitive loss categorisation: lost on price vs lost on solution vs lost on relationship</div>
+          <div class="li">Next-quarter priority setting: using current-quarter data to make a confident forward recommendation</div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="gw"><div class="gl">Key terms &mdash; DN Sales Operations context</div><div class="gg">
+    <div class="gt"><div class="gt-t">Pipeline Coverage Ratio</div><div class="gt-d">The ratio of total pipeline value to quota. A 3&times; coverage ratio means the AE has $3M in pipeline to hit a $1M quota. Typically 3&ndash;4&times; is considered healthy; below 2.5&times; signals risk.</div></div>
+    <div class="gt"><div class="gt-t">Deal Velocity</div><div class="gt-d">The speed at which a deal moves through pipeline stages. Slow velocity at a specific stage (e.g. &ldquo;Proposal Submitted&rdquo; sitting for 90+ days) signals a stalled deal that needs intervention.</div></div>
+    <div class="gt"><div class="gt-t">GTM (Go-To-Market)</div><div class="gt-d">The strategy for how DN brings its products and services to market &mdash; which verticals, geographies, channels, and customer segments to prioritise and how to deploy the sales team against them.</div></div>
+    <div class="gt"><div class="gt-t">QBR (Quarterly Business Review)</div><div class="gt-d">The quarterly meeting where sales leadership reviews AE performance, pipeline health, competitive dynamics, and next-quarter priorities. A data-intensive prep exercise that AI can dramatically accelerate.</div></div>
+    <div class="gt"><div class="gt-t">Salesforce Hygiene</div><div class="gt-d">The quality and completeness of CRM data &mdash; correct opportunity stages, accurate close dates, complete contact records, and up-to-date deal notes. Poor hygiene produces unreliable forecasts and misleads leadership.</div></div>
+    <div class="gt"><div class="gt-t">Win/Loss Analysis</div><div class="gt-d">Structured review of why deals were won or lost &mdash; categorised by reason (price, solution fit, relationship, competitor action). Drives GTM and product strategy decisions when done consistently.</div></div>
+    <div class="gt"><div class="gt-t">Quota Attainment</div><div class="gt-d">The percentage of their annual or quarterly revenue target an AE has achieved. A core performance metric at DN &mdash; tracked in Salesforce and reviewed at QBR, territory planning, and compensation discussions.</div></div>
+    <div class="gt"><div class="gt-t">Forecast Variance</div><div class="gt-d">The gap between what was committed in the forecast and what actually closed. High variance signals either pipeline quality issues or forecasting discipline problems &mdash; both require different interventions.</div></div>
+  </div></div>
+</div>
+</div>
+
+<div class="slide slide--dark" data-id="close">
+  <div style="max-width:900px;width:100%;text-align:center">
+    <div class="cv-badge">Acceler &times; Diebold Nixdorf &middot; AI Fluency for B2B Sales</div>
+    <div class="cv-title" style="font-family:var(--fd)">Every sales role.<br><em style="font-style:italic;color:#93c5fd">One AI-fluent team.</em></div>
+    <p class="cv-sub">Account Executives, Business Development, PreSales Engineers, and Sales Operations &mdash; all with the AI tools and fluency to close more deals, faster.</p>
+    <div class="cv-meta" style="flex-direction:column;gap:10px;margin-top:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <div style="padding:6px 16px;border-radius:100px;font-size:12px;font-weight:600;background:rgba(0,48,135,.2);border:1px solid rgba(96,165,250,.3);color:#93c5fd">Account Executives &mdash; Fleet renewals &amp; managed services</div>
+        <div style="padding:6px 16px;border-radius:100px;font-size:12px;font-weight:600;background:rgba(0,48,135,.15);border:1px solid rgba(96,165,250,.2);color:#bfdbfe">Business Development &mdash; New logo hunting in banking &amp; retail</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+        <div style="padding:6px 16px;border-radius:100px;font-size:12px;font-weight:600;background:rgba(0,48,135,.15);border:1px solid rgba(96,165,250,.2);color:#bfdbfe">PreSales Engineers &mdash; RFPs, solution design &amp; demos</div>
+        <div style="padding:6px 16px;border-radius:100px;font-size:12px;font-weight:600;background:rgba(0,48,135,.12);border:1px solid rgba(96,165,250,.15);color:#93c5fd">Sales Operations &mdash; Pipeline, forecasting &amp; QBR</div>
+      </div>
+    </div>
+    <div style="margin-top:28px;font-size:14px;color:rgba(255,255,255,.35)">
+      Acceler (PowerUp by UnO) &nbsp;&middot;&nbsp; Draft &nbsp;&middot;&nbsp; Confidential
+    </div>
+  </div>
+</div>
+
+</div>
+<script>
+const slides=Array.from(document.querySelectorAll('.slide'));
+const total=slides.length;
+let cur=0;
+const idxMap={};
+slides.forEach((s,i)=>{if(s.dataset.id)idxMap[s.dataset.id]=i});
+const navIds=['ae','bd','ps','so'];
+function updateUI(){
+  document.getElementById('prog').style.width=((cur+1)/total*100)+'%';
+  document.getElementById('ctr').textContent=(cur+1)+' / '+total;
+  const id=slides[cur].dataset.id||'';
+  const show=navIds.includes(id);
+  document.getElementById('tnav').className=show?'tnav show':'tnav';
+  if(show){
+    document.querySelectorAll('.ttab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.ttab').forEach(t=>{
+      if(t.getAttribute('onclick')==="jumpTo('"+id+"')")t.classList.add('active');
+    });
+  }
+}
+function goTo(n){
+  if(n<0||n>=total)return;
+  slides[cur].classList.remove('active');
+  cur=n;
+  slides[cur].classList.add('active');
+  const s=slides[cur];
+  if(s.classList.contains('has-nav'))s.scrollTop=0;
+  updateUI();
+}
+function jumpTo(id){if(idxMap[id]!==undefined)goTo(idxMap[id]);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();goTo(cur+1);}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();goTo(cur-1);}
+  else if(e.key==='Home')goTo(0);
+  else if(e.key==='End')goTo(total-1);
+});
+document.getElementById('czp').addEventListener('click',()=>goTo(cur-1));
+document.getElementById('czn').addEventListener('click',()=>goTo(cur+1));
+let tx=0;
+document.addEventListener('touchstart',e=>{tx=e.touches[0].clientX});
+document.addEventListener('touchend',e=>{const d=tx-e.changedTouches[0].clientX;if(Math.abs(d)>50){d>0?goTo(cur+1):goTo(cur-1);}});
+updateUI();
+</script>
+</body>
+</html>
